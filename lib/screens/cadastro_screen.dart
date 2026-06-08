@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'login_screen.dart';
+import 'register_complete_screen.dart'; // <-- IMPORTE A TELA DE CONCLUSÃO
 
 // ─────────────────────────────────────────
 //  ENTRY POINT (para testar isolado)
@@ -106,8 +107,12 @@ class _RegisterWizardScreenState extends State<RegisterWizardScreen> {
   }
 
   void _submit() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Conta criada com sucesso! 🎉')),
+    // Navegar para a tela de conclusão de cadastro
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const RegisterCompleteScreen(),
+      ),
     );
   }
 

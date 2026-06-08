@@ -1,8 +1,41 @@
 import 'package:flutter/material.dart';
 import 'cadastro_screen.dart';
+import 'home_screen.dart'; // Certifique-se de importar sua home_screen.dart
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController senhaController = TextEditingController();
+
+  // Função para verificar se há algo escrito nos campos
+  bool hasTextInFields() {
+    return emailController.text.trim().isNotEmpty || 
+           senhaController.text.trim().isNotEmpty;
+  }
+
+  // Função para navegar para home
+  void navigateToHome() {
+    if (hasTextInFields()) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const HomeScreen()),
+      );
+    } else {
+      // Opcional: mostrar um snackbar informando que precisa preencher algo
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Preencha pelo menos um campo para continuar'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +125,7 @@ class LoginScreen extends StatelessWidget {
                 const SizedBox(height: 10),
 
                 TextField(
+                  controller: emailController,
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     hintText: "seuemail@gmail.com",
@@ -117,6 +151,7 @@ class LoginScreen extends StatelessWidget {
                 const SizedBox(height: 10),
 
                 TextField(
+                  controller: senhaController,
                   obscureText: true,
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
@@ -157,7 +192,22 @@ class LoginScreen extends StatelessWidget {
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      // Botão Entrar também verifica e navega
+                      if (hasTextInFields()) {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(builder: (context) => const HomeScreen()),
+                        );
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Preencha email e senha para entrar'),
+                            backgroundColor: Colors.orange,
+                          ),
+                        );
+                      }
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF9B5CF7),
                       shape: RoundedRectangleBorder(
@@ -202,6 +252,7 @@ class LoginScreen extends StatelessWidget {
                 _socialButton(
                   icon: Icons.g_mobiledata,
                   text: "Continuar com Google",
+                  onPressed: navigateToHome, // Adicionado
                 ),
 
                 const SizedBox(height: 18),
@@ -209,6 +260,7 @@ class LoginScreen extends StatelessWidget {
                 _socialButton(
                   icon: Icons.apple,
                   text: "Continuar com Apple",
+                  onPressed: navigateToHome, // Adicionado
                 ),
 
                 const SizedBox(height: 4),
@@ -227,7 +279,7 @@ class LoginScreen extends StatelessWidget {
                         Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => RegisterWizardScreen(), // sua tela de cadastro
+                            builder: (context) => RegisterWizardScreen(),
                           ),
                         );
                       },
@@ -267,12 +319,13 @@ class LoginScreen extends StatelessWidget {
   Widget _socialButton({
     required IconData icon,
     required String text,
+    required VoidCallback onPressed, // Parâmetro adicionado
   }) {
     return SizedBox(
       width: double.infinity,
       height: 50,
       child: OutlinedButton.icon(
-        onPressed: () {},
+        onPressed: onPressed, // Usando o callback
         icon: Icon(
           icon,
           color: Colors.white,
